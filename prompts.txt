@@ -1,0 +1,41 @@
+Prompt-1:
+
+Write a robust Python web scraper setup skeleton using Playwright sync API. 
+Target website: https://ekantipur.com
+Strict Requirements:
+- Use standard imports (json, sync_playwright).
+- Initialize the browser in headless=False mode so I can visually debug.
+- Create a main() function with robust error handling (try/except/finally block ensuring browser.close() is always called).
+- Set up an empty dictionary structure to hold the final output data matching: {"entertainment news": [], "cartoon of the day": {}}
+- Configure output logic to save the dictionary into 'output.json' using ensure_ascii=False and indent=2 to support Nepali Devanagari text.
+Do NOT write any page navigation or element extraction logic yet. Only provide the structural skeleton.
+
+
+Prompt-2:
+
+Now update scraper.py to implement Task 1: Extract Top 5 Entertainment News.
+Inside the try block of main(), after launching the browser:
+1. Create a new page and navigate directly to "https://ekantipur.com/entertainment".
+2. Wait for the main container to load using page.wait_for_selector("div.category-wrapper").
+3. Query all article cards using page.query_selector_all("div.category-wrapper > div.category").
+4. Loop through exactly the first 5 article cards. For each card, safely extract:
+   - title: the clean text content of "div.category-description h2 a".
+   - image_url: query "div.category-image a img". Extract the 'data-src' attribute (to handle lazy loading), falling back to 'src' if 'data-src' is missing. Ensure it forms an absolute URL starting with https://.
+   - category: strictly set as "मनोरञ्जन".
+   - author: query "div.author-name p". If the element exists, extract its clean text content; otherwise, set it to None so it outputs as null in the final JSON.
+5. Append each extracted article dictionary into output_data["entertainment news"].
+Ensure all element queries within the loop are handled safely with standard Python validation (e.g., checking if element exists before calling text_content()) so missing elements do not crash the script. Context: rely on the existing scraper.py code.
+
+
+Prompt-3:
+
+Now update scraper.py to implement Task 2: Extract Cartoon of the Day.
+Inside the try block of main(), immediately after the Entertainment news extraction loop finishes:
+1. Navigate the page back to the homepage: TARGET_URL ("https://ekantipur.com")
+2. Locate the Cartoon section. Since the section header contains the Devanagari text "व्यंग्यचित्र", use a robust approach to find its container (for example, locating the header containing "व्यंग्यचित्र" and traversing to its parent/ancestor section block, or targeting standard editorial cartoon classes like '.cartoon-post', '.editorial-cartoon', or similar valid containers). Avoid fragile absolute XPaths.
+3. Extract the following fields for output_data["cartoon of the day"]:
+   - image_url: find the cartoon img tag inside this section. Extract 'data-src' (for lazy loading) falling back to 'src', and pass it through the _absolutize_image_url helper to ensure an absolute HTTPS URL.
+   - title: extract the clean text content of the cartoon's title/caption element associated with the image.
+   - author: extract the cartoonist's name (often present as text near the caption or commonly "अविन" / Abin). If explicitly missing, set to None.
+4. Populate the output_data["cartoon of the day"] dictionary with these keys.
+Wrap this section in a try/except block and log any missing elements gracefully so the script still successfully writes the JSON file even if the cartoon DOM structure varies slightly. Context: rely on the active scraper.py file.
